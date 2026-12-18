@@ -1,0 +1,82 @@
+{
+  "schema_version": "0.2",
+  "grace_ms": { "win32": 3000, "default": 1000 },
+  "first_event_timeout_ms": 15000,
+  "drain_timeout_ms": 120000,
+  "interactive": { "capture_retention": { "enabled": false, "days": 7 }, "remote": { "enabled": false, "host": "127.0.0.1", "port": 43127 } },
+  "backends": [
+    {
+      "id": "claude-code",
+      "kind": "cli",
+      "priority": 1,
+      "spawn": {
+        "cmd": "claude",
+        "args": ["-p", "--output-format", "stream-json", "--verbose"],
+        "cwd": "${PROJECT_ROOT}"
+      },
+      "safety": { "args": ["--permission-mode", "auto"] },
+      "handoff": { "via": "stdin", "transcript_rel": ".claude/projects" },
+      "probe": {
+        "type": "stream-event",
+        "event": "rate_limit_event",
+        "fields": {
+          "short": "rate_limit_info.unifiedWindows.five_hour.utilization",
+          "long": "rate_limit_info.unifiedWindows.seven_day.utilization",
+          "short_reset": "rate_limit_info.unifiedWindows.five_hour.resetsAt",
+          "long_reset": "rate_limit_info.unifiedWindows.seven_day.resetsAt"
+        },
+        "threshold": { "short": 0.90, "long": 0.95 },
+        "warn": { "short": 0.80, "long": 0.85 }
+      },
+      "interactive": { "threshold": { "short": 0.95, "long": 0.98 }, "warn": { "short": 0.92, "long": 0.96 } },
+      "activity": {
+        "type": "stream-event",
+        "rules": [
+          { "event": "assistant", "each": "message.content", "match": { "type": "tool_use", "name": "Write" }, "what": "write", "target": "input.file_path" },
+          { "event": "assistant", "each": "message.content", "match": { "type": "tool_use", "name": "Edit" }, "what": "edit", "target": "input.file_path" },
+          { "event": "assistant", "each": "message.content", "match": { "type": "tool_use", "name": "MultiEdit" }, "what": "edit", "target": "input.file_path" },
+          { "event": "assistant", "each": "message.content", "match": { "type": "tool_use", "name": "NotebookEdit" }, "what": "edit", "target": "input.notebook_path" },
+          { "event": "assistant", "each": "message.content", "match": { "type": "tool_use", "name": "Read" }, "what": "read", "target": "input.file_path" },
+          { "event": "assistant", "each": "message.content", "match": { "type": "tool_use", "name": "Bash" }, "what": "run", "target": "input.command" },
+          { "event": "assistant", "each": "message.content", "match": { "type": "tool_use", "name": "PowerShell" }, "what": "run", "target": "input.command" },
+          { "event": "assistant", "each": "message.content", "match": { "type": "text" }, "what": "say", "target": "text" }
+        ]
+      }
+    },
+    {
+      "id": "codex",
+      "kind": "cli",
+      "priority": 2,
+      "spawn": {
+        "cmd": "codex",
+        "args": ["exec", "--json"],
+        "cwd": "${PROJECT_ROOT}"
+      },
+      "safety": { "args": ["--sandbox", "workspace-write"] },
+      "handoff": { "via": "stdin" },
+      "probe": null,
+      "interactive": { "threshold": { "short": 0.95, "long": 0.98 }, "warn": { "short": 0.92, "long": 0.96 } },
+      "activity": {
+        "type": "stream-event",
+        "rules": [
+          { "event": "item.completed", "each": "item.changes", "match": { "kind": "add" }, "what": "write", "target": "path" },
+          { "event": "item.completed", "each": "item.changes", "match": { "kind": "update" }, "what": "edit", "target": "path" },
+          { "event": "item.completed", "each": "item.changes", "match": { "kind": "delete" }, "what": "delete", "target": "path" },
+          {
+            "event": "item.started", "match": { "item.type": "command_execution" }, "what": "run", "target": "item.command",
+            "unwrap": [
+              "^\"?[^\"]*(?:powershell|pwsh)(?:\\.exe)?\"?\\s+-Command\\s+'(.*)'$",
+              "^\"?[^\"]*(?:powershell|pwsh)(?:\\.exe)?\"?\\s+-Command\\s+\"(.*)\"$",
+              "^\\S*(?:ba|z)?sh\\s+-lc\\s+'(.*)'$",
+              { "pattern": "'\"'\"'|'\"'", "replace": "'" },
+              { "pattern": "\"'|'\"", "replace": "" }
+            ]
+          },
+          { "event": "item.completed", "match": { "item.type": "agent_message" }, "what": "say", "target": "item.text" }
+        ]
+      },
+      "cooldown_guess_sec": 3600
+    }
+  ],
+  "watchdog": { "max_consecutive_denials": 3 }
+}

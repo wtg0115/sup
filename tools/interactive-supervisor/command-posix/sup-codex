@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+task_start=$(node -e 'const f=require("node:fs"),p=require("node:path");process.stdout.write(p.resolve(p.dirname(f.realpathSync(process.argv[1])),"../start-posix.mjs"));' "$0")
+exec node "$task_start" --entry sup-codex "$@"

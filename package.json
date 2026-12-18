@@ -1,0 +1,15 @@
+{
+  "name": "supervisor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "여러 AI CLI 백엔드를 자식 프로세스로 굴리며 사용량 한도 전에 전환하는 상주 프로세스",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "node tools/suite-floor.mjs",
+    "test:raw": "node --test \"test/*.test.mjs\"",
+    "test:interactive": "node tools/interactive-floor.mjs"
+  }
+}

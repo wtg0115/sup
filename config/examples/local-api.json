@@ -1,0 +1,18 @@
+{
+  "설명": [
+    "로컬 모델 서버(kind: api)를 백엔드로 더하는 예시다. 기본 설정(config/backends.json)에는 없다.",
+    "쓰려면 아래 backend 를 config/backends.json 의 backends 배열에 붙여 넣고, .env 에 LOCAL_MODEL=<모델 이름> 을 넣는다.",
+    "priority 가 null 이라 자동 전환 후보가 아니다. 쓰려면 프리셋 체인에 id 를 적거나 priority 를 준다.",
+    "왜 예시로 뺐나(09-28): 기본 설정에 두면 닿을 수 없는 백엔드 하나 때문에 모든 설치자가 LOCAL_MODEL 을 채워야 했다.",
+    "kind 로만 코드 경로가 갈린다는 확장성 증명은 테스트 고정값이 맡는다(test/kind-dispatch.test.mjs, KB B8.7)."
+  ],
+  "backend": {
+    "id": "ollama-local",
+    "kind": "api",
+    "priority": null,
+    "endpoint": "http://127.0.0.1:11434/api/chat",
+    "model": "${LOCAL_MODEL}",
+    "handoff": { "via": "messages" },
+    "probe": null
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": "0.1",
+  "default": "long-work",
+  "presets": [
+    { "id": "long-work",   "name": "긴 작업",
+      "description": "한도를 다 쓰고 넘긴다",
+      "chain": ["claude-code", "codex"] },
+    { "id": "quick",       "name": "빠른 확인",
+      "description": "Claude 한도를 아낀다",
+      "chain": ["codex", "claude-code"] },
+    { "id": "claude-only", "name": "Claude 만",
+      "description": "전환하지 않는다",
+      "chain": ["claude-code"] }
+  ]
+}
