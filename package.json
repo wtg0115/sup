@@ -1,6 +1,7 @@
 {
   "name": "supervisor",
   "version": "1.0.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "여러 AI CLI 백엔드를 자식 프로세스로 굴리며 사용량 한도 전에 전환하는 상주 프로세스",

@@ -1,8 +1,8 @@
 <div align="center">
 
-# sup
+# supervisor
 
-**Claude Code 와 Codex 를 한 터미널에서 이어 쓰게 해 주는 감독 도구**
+**Claude Code 와 Codex 를 한 터미널에서 이어 쓰게 해 주는 감독 도구** · 명령은 `sup`
 
 사용량 한도에 닿기 직전, 지금 턴을 끝내고 인계 문서를 만들어 다른 CLI 로 넘깁니다.
 한도가 풀리면 원래 CLI 로 돌아옵니다. 작업은 같은 터미널에서 계속됩니다.
@@ -10,6 +10,7 @@
 ![Node.js 22+](https://img.shields.io/badge/node-%E2%89%A522-339933?logo=nodedotjs&logoColor=white)
 ![dependencies 0](https://img.shields.io/badge/dependencies-0-blue)
 ![Windows](https://img.shields.io/badge/Windows-%EC%8B%A4%EB%AC%BC%20%ED%99%95%EC%9D%B8-0078D4?logo=windows&logoColor=white)
+![license MIT](https://img.shields.io/badge/license-MIT-green)
 ![macOS / Linux](https://img.shields.io/badge/macOS%20%2F%20Linux-%EC%9E%90%EB%8F%99%20%EC%8B%9C%ED%97%98%EA%B9%8C%EC%A7%80-lightgrey?logo=apple)
 
 [빠른 시작](#빠른-시작) · [어떻게 동작하나](#어떻게-동작하나) · [명령](#명령) · [안전장치](#안전장치) · [FAQ](#faq)
@@ -187,3 +188,7 @@ sup 은 사람이 안 보는 동안에도 돌기 때문에 **모르면 멈추는
 npm test                     # 공통 (Node 표준 test runner, 하한 검사 포함)
 npm run test:interactive     # sup (Windows 기준)
 ```
+
+## 라이선스
+
+[MIT](LICENSE). 쓰고 고치고 다시 나눠도 됩니다. 복사본에 LICENSE 를 남겨 주세요. 보증은 없습니다.
