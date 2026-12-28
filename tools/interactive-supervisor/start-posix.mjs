@@ -10,8 +10,8 @@ import {projectProblem,preflight,main} from './cli.mjs';
 const RUNTIME=fileURLToPath(new URL('./runtime',import.meta.url));
 const values={project:'project',prompt:'prompt',promptfile:'initial-prompt',taskfile:'task',threshold:'auto-threshold',autothreshold:'auto-threshold',warn:'warn-threshold',returnat:'return-at',claudeexecutable:'claude',codexexecutable:'codex',run:'run',base:'base',exe:'exe',origin:'origin',device:'device'};
 const switches={manual:'manual',demo:'demo',nooverlay:'no-overlay',allowunverified:'allow-unverified',autoreview:'auto-review',help:'help',force:'force'};
-const management=new Set(['status','off','quit','captures','away','markers','remote']);
-const help='시작: sup-claude [할 일] 또는 sup-codex [할 일]\n-Project DIR -Prompt TEXT | -PromptFile FILE -TaskFile FILE\n-Threshold/-AutoThreshold N -Warn N -ReturnAt N -ClaudeExecutable EXE -CodexExecutable EXE\n-Manual -Demo -NoOverlay -AllowUnverified -AutoReview -Help\n관리: sup status/off/quit/captures/away/markers/remote';
+const management=new Set(['status','off','quit','switch','captures','away','markers','remote']);
+const help='시작: sup-claude [할 일] 또는 sup-codex [할 일]\n-Project DIR -Prompt TEXT | -PromptFile FILE -TaskFile FILE\n-Threshold/-AutoThreshold N -Warn N -ReturnAt N -ClaudeExecutable EXE -CodexExecutable EXE\n-Manual -Demo -NoOverlay -AllowUnverified -AutoReview -Help\n관리: sup status/switch/off/quit/captures/away/markers/remote';
 export function parsePosix(entry,args){
  const cfg={},pos=[];const start=entry.startsWith('sup-')?entry.slice(4):null;
  if(entry!=='sup'&&!Object.hasOwn(STARTS,start))throw Error('시작 명령을 확인해 줘.');

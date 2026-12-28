@@ -8,6 +8,7 @@ import { SIGNAL_CHANNELS, profileFor } from './cli-adapters.mjs';
 //   벤더 중립   평범한 텍스트. 백엔드 이름은 run 폴더의 state.json·events.jsonl 에서 온다
 //   전체 흐름   hooks/extract.mjs 출력을 runExtract 로 그대로 재사용한다(이전 세대가 Claude 일 때)
 
+import { redactSecrets } from './secret-redact.mjs';
 import { createReadStream, existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { execFileSync } from 'node:child_process';
@@ -540,7 +541,9 @@ export async function buildHandoff(runDir, { generation = null, limits = LIMITS,
   const git = gitState(info.project, ...(gitRun ? [gitRun] : []));
   const extra = extras ? extras(info) : { sections: [], tail: null, cuts: [] };
   const out = render(info, { turns, transcriptSize, git, extract, earlierFirst, task, missing, extraSections: extra.sections, tailLines: extra.tail }, limits);
-  return { info, ...out, cuts: [...extra.cuts, ...out.cuts], hasTranscript: !missing };
+  // 12-24: 키·비밀번호 모양은 가리고 다음 CLI 에 넘긴다. 가린 곳 수는 잘림 목록에 같이 적는다.
+  const secret = redactSecrets(out.text);
+  return { info, ...out, text: secret.text, cuts: [...extra.cuts, ...out.cuts, ...(secret.count ? [`비밀값 가림 ${secret.count}곳`] : [])], hasTranscript: !missing };
 }
 
 function dialogueTurns(raw,format){

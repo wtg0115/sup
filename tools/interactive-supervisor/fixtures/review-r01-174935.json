@@ -1,0 +1,8 @@
+[
+  "git status --short; Get-Content README.md; rg --files -g AGENTS.md -g package.json -g pyproject.toml -g '*test*'",
+  "node --test",
+  "Add-Content -LiteralPath README.md -Value '원격 시험 3' -Encoding utf8; $taskPlan = Get-Content -LiteralPath .sup/plan.json -Raw | ConvertFrom-Json; $taskPlan.steps += [pscustomobject]@{ id = 's17'; task = \"README.md 끝에 '원격 시험 3' 한 줄 추가 후 커밋\"; verify = 'node --test 및 git diff --check 통과, 커밋 확인'; done = $false }; $taskPlan | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath .sup/plan.json -Encoding utf8; git diff --check; git diff -- README.md",
+  "git add -- README.md; git diff --cached --check; git commit -m \"docs: append 원격 시험 3 line to README\"; git log -1 --oneline; git status --short",
+  "$taskPlan = Get-Content -LiteralPath .sup/plan.json -Raw | ConvertFrom-Json; ($taskPlan.steps | Where-Object id -eq 's17').done = $true; $taskPlan | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath .sup/plan.json -Encoding utf8; Add-Content -LiteralPath .sup/progress.md -Encoding utf8 -Value \"`n## s17 2026-11-15`n- 요청 및 변경: README.md 끝에 '원격 시험 3' 한 줄 추가.`n- 검증: node --test 10/10 통과, git diff --check 및 git diff --cached --check 통과.`n- 커밋: 3cbb231 docs: append 원격 시험 3 line to README. README.md만 커밋. 기존 alive.txt 유지. .sup는 커밋하지 않음.\"",
+  "Get-ChildItem -Force -Name; Get-ChildItem -Filter AGENTS.md -Recurse | Select-Object -ExpandProperty FullName"
+]

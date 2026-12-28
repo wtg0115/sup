@@ -39,6 +39,8 @@ export function inspectCompatibility(cli, version, executable, { bases = BASES, 
 export function compatibilityNotice(versions, allowUnverified = false) {
   return Object.values(versions ?? {}).filter(v => !v.verified).map(v => {
     const head = v.label + ' ' + (v.version ?? '판 모름');
+    // 12-24 맥 평가: 화면 실물 확인 전인 OS 는 switchGate 가 -AllowUnverified 와 상관없이 막는다. 켤 수 있는 것처럼 말하지 않는다.
+    if (v.controlsVerified === false) return head + ' · 이 OS 에서는 CLI 화면 실물 확인 전이라 자동 전환을 꺼 둬(-AllowUnverified 로도 안 켜져). 넘길 땐 다른 터미널에서 sup switch';
     if (v.compatibility?.ok) return head + ' · 자동 검사 통과';
     if (allowUnverified) return head + ' · 이번 실행만 자동 전환 허용(-AllowUnverified)';
     return head + ' · 확인한 판과 화면 표지가 달라 자동 전환을 끈 채로 시작해(안전 모드)\n'

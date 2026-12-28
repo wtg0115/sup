@@ -79,6 +79,8 @@ function target(cfg) {
   const { run, choices } = pickRun(liveRuns(resolve(cfg.sessions ?? SESSIONS)), process.cwd());
   if (run) return run;
   if (!choices.length) throw new Error('켜진 실행이 없어.');
+  // 12-24 맥 평가: 하나뿐인데 다른 폴더에서 치면 "여럿이야"가 나왔다. POSIX 는 실행을 작업 폴더로만 고른다.
+  if (choices.length === 1) throw new Error('켜진 실행은 하나인데 이 폴더 것이 아니야. 그 작업 폴더에서 다시 하거나 --run 으로 골라 줘:\n  ' + choices[0].folder + ' · ' + choices[0].state.project);
   throw new Error('켜진 실행이 여럿이야. 그 작업 폴더에서 다시 하거나 --run 으로 골라 줘:\n' + choices.map(r => '  ' + r.folder + ' · ' + r.state.project).join('\n'));
 }
 async function waitReceipt(folder, id, ms = 5000) {
@@ -138,8 +140,9 @@ export async function main([mode, ...args]) {
   }
   // off: automatic switching and the overlay only. quit: also end the CLI normally at a quiet completed turn.
   // quit --force: without waiting for background work (the same as pressing quit twice, 10-21).
-  if (mode === 'off' || mode === 'quit') {
-    const run = target(cfg), id = sendCommand(run.folder, mode === 'off' ? 'auto-off' : 'quit', mode === 'quit' && cfg.force === true ? { force: true } : {});
+  // switch: 지금 턴이 끝나고 조용해지면 다음 CLI 로 넘긴다(12-24, 전에는 command --run DIR --type switch 만 있었다).
+  if (mode === 'off' || mode === 'quit' || mode === 'switch') {
+    const run = target(cfg), id = sendCommand(run.folder, mode === 'off' ? 'auto-off' : mode, mode === 'quit' && cfg.force === true ? { force: true } : {});
     const receipt = await waitReceipt(run.folder, id);
     console.log(receipt.message ?? (receipt.ok ? '반영했어.' : '거부됐어.')); process.exitCode = receipt.ok ? 0 : 1; return;
   }
@@ -207,7 +210,7 @@ export async function main([mode, ...args]) {
       ptyBridge: cfg['pty-bridge'] ? resolve(cfg['pty-bridge']) : null, versions, allowUnverified: cfg['allow-unverified'] === true });
     process.exitCode = state.phase === 'failed' ? 1 : 0; return;
   }
-  throw new Error('preflight|run --run NEW_DIR --project DIR --start claude|codex [--demo | --claude EXE --codex EXE] [--task FILE] [--thresholds config | --auto-threshold N --pty-bridge EXE] [--warn-threshold N] [--allow-unverified] [--auto-review] | status [--run DIR] | off|quit [--run DIR] [--force] | away --state on|off [--run DIR] | command --run DIR --type switch|cancel|quit|auto-off | captures [--sessions DIR] [--days N] | markers [--cli claude|codex] [--exe PATH] [--base PATH]');
+  throw new Error('preflight|run --run NEW_DIR --project DIR --start claude|codex [--demo | --claude EXE --codex EXE] [--task FILE] [--thresholds config | --auto-threshold N --pty-bridge EXE] [--warn-threshold N] [--allow-unverified] [--auto-review] | status [--run DIR] | off|quit|switch [--run DIR] [--force] | away --state on|off [--run DIR] | command --run DIR --type switch|cancel|quit|auto-off | captures [--sessions DIR] [--days N] | markers [--cli claude|codex] [--exe PATH] [--base PATH]');
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url)
   main(process.argv.slice(2)).catch(error => { console.error(error.message); process.exitCode = 1; });

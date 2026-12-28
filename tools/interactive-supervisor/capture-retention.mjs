@@ -11,7 +11,9 @@ import { readdirSync, readFileSync, lstatSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { runLive, processAlive } from './run-finder.mjs';
 
-export const RUN_NAME = /^\d{8}-\d{6}-[0-9a-f]{8}$/;
+// Windows(Start-Interactive): yyyyMMdd-HHmmss-8 hex. Mac·Linux(start-posix): ISO 시각(: . 을 -)-UUID — 12-24 맥 평가 전에는
+// 이 이름을 못 알아봐 정리를 켜도 맥 기록이 그대로 남았다.
+export const RUN_NAME = /^(?:\d{8}-\d{6}-[0-9a-f]{8}|\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 const CHILD = /^child-\d+$/;
 const DAY_MS = 86_400_000;
 // The setting's default: off. Turning it on for runs that already exist is the person's call (11-10).

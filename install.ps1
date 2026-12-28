@@ -1,4 +1,4 @@
-# install.ps1 — Windows 설치. 설치 → 설정 한 줄 → 실행, 세 단계로 끝낸다.
+﻿# install.ps1 — Windows 설치. 설치 → 설정 한 줄 → 실행, 세 단계로 끝낸다.
 #
 #   .\install.ps1              물어보면서 설치
 #   .\install.ps1 -Yes         전부 승인 (비대화형)

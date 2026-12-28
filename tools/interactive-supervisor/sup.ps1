@@ -1,4 +1,4 @@
-# 관리 명령만: sup off|quit|status|away|markers|captures
+﻿# 관리 명령만: sup off|quit|switch|status|away|markers|captures
 # 시작은 sup-claude 또는 sup-codex.
 param(
   [Parameter(Position = 0)][string]$Command,
@@ -46,7 +46,7 @@ if ($Command -eq 'markers') {
   exit $LASTEXITCODE
 }
 if ($Value) { throw ('알 수 없는 인자: ' + $Value) }
-if ($Command -in @('off', 'quit', 'status', 'captures')) {
+if ($Command -in @('off', 'quit', 'switch', 'status', 'captures')) {
   $arguments = @($cli, $Command)
   if ($Run) { $arguments += @('--run', $Run) }
   if ($Force) { if ($Command -ne 'quit') { throw '-Force 는 sup quit 에만 써.' }; $arguments += '--force' }
@@ -55,7 +55,7 @@ if ($Command -in @('off', 'quit', 'status', 'captures')) {
 }
 # 11-11 003813: `sup quit.` started a run with "quit." as its first instruction. A one-word instruction that is one of sup's
 # commands but for case and punctuation around it is a typo: nothing starts. sup-claude/-codex -Prompt sends it deliberately.
-$subcommands = @('off', 'quit', 'status', 'captures', 'away', 'markers', 'remote')
+$subcommands = @('off', 'quit', 'switch', 'status', 'captures', 'away', 'markers', 'remote')
 if ($Command) {
   $word = ($Command.Trim() -replace '^[\p{P}\p{S}]+', '') -replace '[\p{P}\p{S}]+$', ''
   if ($word -notmatch '\s' -and $subcommands -contains $word.ToLowerInvariant()) {

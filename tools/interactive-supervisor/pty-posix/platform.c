@@ -13,7 +13,13 @@
 #include <pty.h>
 #endif
 
-const PlatformOps PLATFORM_DEFAULTS={tcgetattr,tcsetattr,write,forkpty,waitpid};
+/* macOS <util.h> 의 forkpty 는 termios·winsize 를 const 없이 받는다. 함수 포인터에 바로 넣으면
+   -Werror 로 빌드가 멈춰서(12-24 맥 실물), 두 OS 모두 같은 const 모양으로 감싼다. forkpty 는 두 값을 읽기만 한다. */
+static pid_t platform_forkpty(int *master,char *name,const struct termios *term,const struct winsize *size) {
+    return forkpty(master,name,(struct termios *)term,(struct winsize *)size);
+}
+
+const PlatformOps PLATFORM_DEFAULTS={tcgetattr,tcsetattr,write,platform_forkpty,waitpid};
 
 static int signal_pipe[2]={-1,-1};
 static volatile sig_atomic_t signals[NSIG];

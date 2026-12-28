@@ -28,8 +28,9 @@ export function classifyApproval(text,project=''){
  // Deliberately scan the whole command, including quoted text and option values. False positives
  // cost a passkey; missing a signal would turn an irreversible operation into a grace approval.
  if(/\bgit\b[\s\S]*\bpush\b|\bgh\b/i.test(s))category='git-push';
- else if(/\b(?:Remove-Item|rm|del|erase|rd|rmdir|ri|unlink|Clear-Content)\b|\bgit\b[\s\S]*\b(?:clean|rm|reset\b[\s\S]*--hard)\b/i.test(s))category='delete';
- else if(/\b(?:npm\s+(?:i|install|ci|update)|(?:pnpm|yarn)\s+(?:add|install)|pip\s+install|python\s+-m\s+pip\s+install|(?:cargo|go|winget|choco|scoop)\s+install|Install-Module|Install-Package)\b/i.test(s))category='install';
+ else if(/\b(?:Remove-Item|rm|del|erase|rd|rmdir|ri|unlink|Clear-Content|shred|srm|trash)\b|\bgit\b[\s\S]*\b(?:clean|rm|reset\b[\s\S]*--hard)\b|\bfind\b[\s\S]*\s-(?:delete|exec|execdir|ok)\b|\bxargs\b|\bdd\b[\s\S]*\bof=/i.test(s))category='delete';
+ // 12-24 맥 평가: brew·apt 설치, 받은 스크립트를 바로 실행(curl … | sh, iex (irm …)), sudo 가 10분 유예로 통과했다.
+ else if(/\b(?:npm\s+(?:i|install|ci|update)|(?:pnpm|yarn|bun)\s+(?:add|install)|pip3?\s+install|python3?\s+-m\s+pip\s+install|uv\s+(?:add|pip\s+install|tool\s+install)|pipx\s+install|gem\s+install|(?:cargo|go|winget|choco|scoop|port)\s+install|brew\s+(?:install|reinstall|upgrade|tap|bundle)|(?:apt|apt-get|dnf|yum|zypper|apk)\s+(?:install|add|upgrade)|pacman\s+-S|Install-Module|Install-Package|npx|bunx|sudo|doas|Invoke-Expression|iex)\b|\b(?:curl|wget|irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\b[\s\S]*\|\s*(?:sudo\s+)?(?:sh|bash|zsh|fish|python3?|node|iex|Invoke-Expression)\b|\b(?:sh|bash|zsh)\s+-c\s+["']?\$\(\s*(?:curl|wget)/i.test(s))category='install';
  else if(/\b(?:Set-Content|Add-Content|Out-File|New-Item|Copy-Item|Move-Item|mv|cp|writeFile)\b|>/i.test(s)){
   const paths=s.match(/[A-Za-z]:[\\/][^\s"']+|\\\\[^\s"']+|(?:^|[\s"'=])(\/[^\s"']+)/g)??[];const root=win32.resolve(project).toLowerCase();if(/\.\.|~|\$HOME\b|\$env:/i.test(s)||paths.some(p=>{const rel=win32.relative(root,win32.resolve(p.trim().replace(/^["'=]/,'' )).toLowerCase());return rel==='..'||rel.startsWith('..\\')||win32.isAbsolute(rel)}))category='outside-write';
  }else if(raw.replace(/^[ \t]+|[ \t]+$/g,'')===raw.trim()&&s.split(/\r?\n|;[ \t]*/).every(line=>!/[\r;&|><`$]/.test(line)&&READ_LINE.test(line)))category='read';
